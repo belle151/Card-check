@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Card Check">
+<link rel="manifest" href="/manifest.json">
+<title>Card Check</title>
+<style>
+  body { font-family: -apple-system, sans-serif; margin: 0; padding: 20px; background: #111; color: #fff; }
+  h1 { font-size: 22px; }
+  input, button { width: 100%; padding: 14px; margin: 6px 0; font-size: 17px; border-radius: 10px; border: none; box-sizing: border-box; }
+  input { background: #222; color: #fff; }
+  button { background: #ffcb05; color: #111; font-weight: bold; }
+  #risultato { margin-top: 20px; padding: 20px; border-radius: 14px; font-size: 18px; display: none; }
+  .ok { background: #1f8a3b; }
+  .no { background: #b3261e; }
+</style>
+</head>
+<body>
+<h1>Card Check Pokémon</h1>
+<input id="nome" placeholder="Nome carta (es. Charizard)">
+<input id="numero" placeholder="Numero (es. 4/102)">
+<input id="serie" placeholder="Serie (es. Base Set)">
+<input id="prezzo" type="number" step="0.01" placeholder="Prezzo che ti chiedono (€)">
+<button onclick="controlla()">Controlla</button>
+<div id="risultato"></div>
+<script>
+async function controlla() {
+  const box = document.getElementById('risultato');
+  box.style.display = 'block';
+  box.className = '';
+  box.textContent = 'Cerco su Vinted...';
+  const body = {
+    nome: document.getElementById('nome').value,
+    numero: document.getElementById('numero').value,
+    serie: document.getElementById('serie').value,
+    prezzo: document.getElementById('prezzo').value,
+  };
+  const r = await fetch('/api/controlla', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(body),
+  });
+  const d = await r.json();
+  if (d.errore) { box.textContent = d.errore; return; }
+  box.className = d.compra ? 'ok' : 'no';
+  box.innerHTML = (d.compra ? '✅ COMPRA' : '❌ LASCIA STARE') +
+    '<br>Mediana Vinted: ' + d.mediana + ' €' +
+    '<br>Limite al 60%: ' + d.limite60 + ' €' +
+    '<br>Il tuo prezzo è il ' + d.percentuale + '% del mercato' +
+    '<br>Annunci usati: ' + d.annunci;
+}
+</script>
+</body>
+</html>
