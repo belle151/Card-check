@@ -1,0 +1,8 @@
+{
+  "name": "Card Check",
+  "short_name": "Card Check",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#111111",
+  "theme_color": "#ffcb05"
+}
